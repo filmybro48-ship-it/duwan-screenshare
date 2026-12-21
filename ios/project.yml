@@ -1,0 +1,43 @@
+name: DuwanCamera
+options:
+  bundleIdPrefix: dev.duwanscreenshare
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  DuwanLinkKit:
+    path: Packages/DuwanLinkKit
+targets:
+  DuwanCamera:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: DuwanLinkKit
+    settings:
+      base:
+        # Placeholder bundle id: change to one registered under your Apple Developer team.
+        PRODUCT_BUNDLE_IDENTIFIER: dev.duwanscreenshare.camera
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        # DEVELOPMENT_TEAM intentionally unset: no signing material lives in this repo.
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Duwan Camera
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSCameraUsageDescription: Camera access is needed to show the live preview and stream video to your PC.
+        NSMicrophoneUsageDescription: Microphone access is needed to send audio to your PC.
+        NSLocalNetworkUsageDescription: Local network access is needed to connect to your Windows PC.
+        NSBonjourServices:
+          - _duwanlink._tcp
+schemes:
+  DuwanCamera:
+    build:
+      targets:
+        DuwanCamera: all

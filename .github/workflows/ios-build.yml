@@ -1,0 +1,27 @@
+name: ios-build
+on:
+  push:
+    paths: ["ios/**", "shared/TestVectors/**", ".github/workflows/ios-build.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Swift package tests (DuwanLinkKit vs Python vectors)
+        working-directory: ios/Packages/DuwanLinkKit
+        run: swift test
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Build app for iOS Simulator (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -project DuwanCamera.xcodeproj -scheme DuwanCamera \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build

@@ -277,3 +277,17 @@ def test_end_to_end_command_ack_and_error():
     body = json.loads(client.channel.open(reply))
     assert reply.msg_type == MsgType.ERROR and body["name"] == "UNSUPPORTED_FORMAT"
     assert body["state"]["fps"] == 60  # actual device state still reported, unchanged
+
+
+# ---- cross-language vectors ---------------------------------------------
+def test_vectors_file_matches_reference():
+    import pathlib
+    from duwanlink.crypto import SecureChannel
+    vec = json.loads((pathlib.Path(__file__).resolve().parents[3] / "TestVectors" / "frame_vectors.json").read_text())
+    p = vec["plain_frame"]
+    assert fr.decode(bytes.fromhex(p["wire_hex"])).payload.hex() == p["payload_hex"]
+    key = bytes.fromhex(vec["key_hex"])
+    for s in vec["sealed_frames"]:
+        # receiver of direction d uses the opposite "send" direction
+        rx = SecureChannel(send_key=b"\x00" * 32, recv_key=key, send_dir=1 - s["direction"])
+        assert rx.open(fr.decode(bytes.fromhex(s["wire_hex"]))).hex() == s["plaintext_hex"]
