@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+# never commit signing material
+*.p12
+*.mobileprovision
+*.pfx
+*.cer
+.env
+# build outputs
+build/
+DerivedData/
+bin/
+obj/
+*.ipa
